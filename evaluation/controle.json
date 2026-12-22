@@ -1,0 +1,8 @@
+[
+  {"message": "Bonsoir, on fête un anniversaire le 10 avril 2027, il me faut 3 tables et 24 chaises", "type": "devis", "total": 63},
+  {"message": "Prix pour deux grandes tentes 6x3 du 2 au 4 octobre 2027 ?", "type": "devis", "total": 480},
+  {"message": "Auriez-vous 350 chaises le 15 mai 2027 ?", "manque": "CHAISE"},
+  {"message": "Je cherche une sono pour bientôt", "type": "question"},
+  {"message": "Votre livreur a abîmé mon portail, rappelez-moi vite", "type": "humain"},
+  {"message": "Vous recrutez en ce moment ?", "type": "humain"}
+]

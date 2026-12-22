@@ -1,0 +1,49 @@
+name: agent-demandes
+services:
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?lancez scripts/creer_env.sh}
+    volumes: ["donnees:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U agent"]
+      interval: 2s
+      retries: 30
+
+  agent:
+    build: .
+    ports: ["127.0.0.1:${AGENT_PORT:-8020}:8020"]
+    environment:
+      DATABASE_URL: postgresql://agent:${DB_PASSWORD}@postgres/agent
+      WHATSAPP_URL: ${WHATSAPP_URL:-http://simulateur:8000/whatsapp}
+      WHATSAPP_NUMERO_ID: ${WHATSAPP_NUMERO_ID:-0000}
+      WHATSAPP_JETON: ${WHATSAPP_JETON}
+      WHATSAPP_SECRET: ${WHATSAPP_SECRET}
+      WHATSAPP_VERIFICATION: ${WHATSAPP_VERIFICATION}
+      CRM_URL: http://simulateur:8000/crm
+      CRM_JETON: ${CRM_JETON}
+      MOT_DE_PASSE_EQUIPE: ${MOT_DE_PASSE_EQUIPE}
+      LLM_URL: ${LLM_URL:-}
+      LLM_MODELE: ${LLM_MODELE:-}
+      LLM_CLE: ${LLM_CLE:-}
+      TZ: Europe/Paris
+    volumes: ["./evaluation:/srv/evaluation:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      simulateur: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8020/sante')"]
+      interval: 3s
+      retries: 40
+
+  simulateur:
+    build: ./simulateur
+    ports: ["127.0.0.1:${SIMULATEUR_PORT:-8021}:8000"]
+    environment:
+      WHATSAPP_JETON: ${WHATSAPP_JETON}
+      CRM_JETON: ${CRM_JETON}
+
+volumes:
+  donnees:
